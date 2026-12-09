@@ -6,6 +6,8 @@ Release rhythm: changes are merged as they are done without changing VERSION, an
 
 ## Unreleased
 
+## v0.3.2 (2026-12-08)
+
 ### Bug/Fix
 - ESPN host: FADash now asks `site.web.api.espn.com` instead of `site.api.espn.com` (same paths), which refused the owner's PC with HTTP 403 (NBADash finding). A feed that gets 403 or 429 is stopped, with the reason in the page's error text and on the traffic page, until traffic is paused and resumed. `tools\Test-EspnAccess.bat` now checks all five feeds on the new host (5 requests). Branch `fix/espn-web-host`.
 
