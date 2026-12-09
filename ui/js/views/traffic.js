@@ -23,6 +23,7 @@ export function openTraffic() {
         h('dt', null, 'Requests'), h('dd', null, `${t.requests} (${t.errors || 0} failed)`),
         h('dt', null, 'Downloaded'), h('dd', null, fmtBytes(t.bytes)),
         h('dt', null, 'Last request'), h('dd', null, t.last || '—')),
+      ...(t.blocked || []).map((b) => h('div', { class: 'card pad fa-notice', style: { marginTop: '12px' } }, h('b', null, 'Feed stopped. '), b)),
       h('table', { class: 'tbl', style: { marginTop: '12px' } },
         h('thead', null, h('tr', null, ['Kind', 'Requests', 'Data'].map((c) => h('th', null, c)))),
         h('tbody', null, rows.map(([k, v]) => h('tr', null, h('td', null, k), h('td', null, v.requests), h('td', null, fmtBytes(v.bytes)))))),

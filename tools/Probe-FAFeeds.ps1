@@ -165,7 +165,7 @@ if ($afKey) {
 # ---- 4. ESPN (unofficial public endpoints, no key; owner risk decision) ---------------------------------------------------
 Out-Both ''; Out-Both '==== 4. ESPN (unofficial public JSON endpoints, no key; owner risk decision) ===='
 Out-Both 'Odds-related keys in ESPN responses (odds, pickcenter, againstTheSpread, predictor and similar) are never printed or saved.'
-$espn = 'https://site.api.espn.com/apis/site/v2/sports/soccer'
+$espn = 'https://site.web.api.espn.com/apis/site/v2/sports/soccer'
 $oddsLike = '^(odds|pickcenter|againstTheSpread|predictor|winprobability|lines|spread|overUnder)$'
 function Cnt { param($x) if ($null -eq $x) { return 0 } else { return @($x).Count } }
 function Show-EspnKeys {
@@ -232,7 +232,7 @@ if ($sumEvent) {
     } catch { Out-Both 'could not read the JSON' }
 } else { Out-Both ''; Out-Both 'no finished match found on any scoreboard, so the match summary was not requested' }
 foreach ($lg in 'eng.1', 'eng.2') {
-    $u = "https://site.api.espn.com/apis/v2/sports/soccer/$lg/standings"
+    $u = "https://site.web.api.espn.com/apis/v2/sports/soccer/$lg/standings"
     $r = Get-Probe $u
     Out-Both ''; Out-Both ('--- standings {0}' -f $lg); Out-Both ('GET {0}' -f $u)
     Out-Both ('status {0}  ok={1}  {2} ms  {3} bytes' -f $r.Status, $r.Ok, $r.Ms, $r.Bytes)

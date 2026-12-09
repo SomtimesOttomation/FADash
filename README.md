@@ -36,7 +36,8 @@ FADash keeps its use small and polite:
 - Nothing is fetched until you ask. Automatic refresh is off by default; turning it on shows a warning first, and the
   interval can be lengthened.
 - At most one request per second, and every request is counted on the traffic page.
-- Only the public JSON feeds, no web-page scraping, no sign-in, no other ESPN products.
+- Only the public JSON feeds (site.web.api.espn.com), no web-page scraping, no sign-in, no other ESPN products.
+- If ESPN refuses a feed (HTTP 403 or 429), FADash stops asking for it and says so; it never retries in a loop.
 - No betting data: odds, lines and spreads are never read, saved or shown.
 - Club crests are downloaded to your own cache folder the first time a club is shown; they are not part of this repository.
 - This repository contains no ESPN data, only the code that fetches it.
