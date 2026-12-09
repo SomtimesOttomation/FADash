@@ -20,7 +20,7 @@
 
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
 
-$script:SiteBase = 'https://site.api.espn.com'
+$script:SiteBase = 'https://site.web.api.espn.com'   # was site.api.espn.com: 403 from the owner's PC on 2026-12-08 (NBADash finding)
 $script:LastRequest = [datetime]::MinValue
 $script:UserAgent = 'FADash/0.1 (personal use; manual fetching)'   # same form as the probe that worked on 2026-11-09
 
@@ -79,6 +79,9 @@ function Invoke-EspnHttp {
     $okUrl = $Url.StartsWith((Get-EspnBase) + '/') -or $Url.StartsWith('https://a.espncdn.com/')
     if (-not $okUrl) { throw 'Blocked: not one of the known data addresses.' }
     if ($Shared.Halted) { throw 'Data traffic is paused.' }
+    # A feed ESPN refused (403) or rate-limited (429) stays stopped: no retries until the person resumes traffic (pause, then
+    # Resume) or restarts FADash. The refusal is shown in the page's error text and on the traffic page.
+    if ($Shared.Blocked -and $Shared.Blocked.ContainsKey($Kind)) { throw $Shared.Blocked[$Kind] }
     if ($Gen -ge 0 -and $Gen -ne $Shared.Gen) { throw 'Stopped.' }
     $minMs = 1000
     if ((Test-EspnTestBase) -and $env:FADASH_ESPN_MIN_MS -match '^\d{1,4}$') { $minMs = [int]$env:FADASH_ESPN_MIN_MS }
@@ -99,6 +102,11 @@ function Invoke-EspnHttp {
         catch {
             $code = 0
             try { if ($_.Exception.Response) { $code = [int]$_.Exception.Response.StatusCode } } catch { }
+            if ($code -eq 403 -or $code -eq 429) {
+                $why = 'HTTP {0} from {1} ({2}). ESPN refused this feed, so FADash stopped asking for it. Pause and Resume data traffic (or restart FADash) to try again later.' -f $code, $hostName, ([uri]$Url).AbsolutePath
+                if ($Shared.Blocked) { $Shared.Blocked[$Kind] = $why }
+                throw $why
+            }
             if ($code -gt 0) { throw ('HTTP {0} from {1} ({2})' -f $code, $hostName, ([uri]$Url).AbsolutePath) }
             throw ('Could not reach {0}: {1}' -f $hostName, $_.Exception.Message)
         }

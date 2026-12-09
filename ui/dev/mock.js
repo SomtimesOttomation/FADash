@@ -125,7 +125,7 @@ function fetchKey(key) {
   setTimeout(() => {
     const kind = key.split(':')[0];
     traffic.requests++;
-    const host = ESPN ? 'site.api.espn.com' : kind === 'team' ? 'teams.pretend.invalid' : 'scores.pretend.invalid';
+    const host = ESPN ? 'site.web.api.espn.com' : kind === 'team' ? 'teams.pretend.invalid' : 'scores.pretend.invalid';
     traffic.byHost[host] ||= { requests: 0, bytes: 0, errors: 0 }; traffic.byHost[host].requests++;
     traffic.byKind[kind] ||= { requests: 0, bytes: 0 }; traffic.byKind[kind].requests++;
     if (pretend.fail) {

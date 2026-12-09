@@ -140,7 +140,7 @@ function Resolve-EspnKey {
     <# The same page keys for the real source, plus clubs:<league>, crest:<club id> and match:<competition>:<event id>.
        Every file lives under cache\espn\. The page never supplies a URL; the worker builds it from these fields only. #>
     param([string]$k, [string]$today)
-    $u = 'https://site.api.espn.com/'
+    $u = 'https://site.web.api.espn.com/'
     if ($k -cmatch '^score:(pl|ch|l1|l2|cup):(\d{4}-\d{2}-\d{2})$') {
         $lg = $Matches[1]; $day = $Matches[2]
         try { [void][datetime]::ParseExact($day, 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture) } catch { return $null }
@@ -416,7 +416,7 @@ function Initialize-Dash {
     $script:Shared = [hashtable]::Synchronized(@{
         Quit = $false; Halted = $false; Gen = 0; Live = 0; Requests = 0; Bytes = [long]0; Errors = 0; LastError = $null
         Pending = [hashtable]::Synchronized(@{}); Skip = [hashtable]::Synchronized(@{}); ByHost = [hashtable]::Synchronized(@{}); ByKind = [hashtable]::Synchronized(@{})
-        Last = [System.Collections.ArrayList]::Synchronized((New-Object System.Collections.ArrayList)); Started = Get-Date; TodayDate = (Get-Date).ToString('yyyy-MM-dd'); LiveBy = [hashtable]::Synchronized(@{})
+        Last = [System.Collections.ArrayList]::Synchronized((New-Object System.Collections.ArrayList)); Started = Get-Date; TodayDate = (Get-Date).ToString('yyyy-MM-dd'); LiveBy = [hashtable]::Synchronized(@{}); Blocked = [hashtable]::Synchronized(@{})
     })
     $script:Queue = New-Object 'System.Collections.Concurrent.BlockingCollection[object]'
     $script:Out = New-Object 'System.Collections.Concurrent.ConcurrentQueue[string]'
@@ -566,7 +566,7 @@ function Invoke-DashCommand {
                 $lastText = $(if ($list.Count) { '{0} ({1})' -f $list[0].key, ([datetime]$list[0].at).ToString('T') } else { '' })
                 # NBADash's fields (bytes, byKind, last) plus per-server counts and the last 40 requests
                 $obj = @{ uptimeSec = [int]((Get-Date) - $s.Started).TotalSeconds; requests = [int]$s.Requests; bytes = [long]$s.Bytes; wireBytes = [long]$s.Bytes; errors = [int]$s.Errors
-                          byKind = $kinds; byHost = $hosts; last = $lastText; lastList = $list }
+                          byKind = $kinds; byHost = $hosts; last = $lastText; lastList = $list; blocked = @($script:Shared.Blocked.Values) }
                 Reply $id (ConvertTo-Json -InputObject $obj -Depth 5 -Compress)
             }
             'cache.clear' {
@@ -580,6 +580,7 @@ function Invoke-DashCommand {
             'traffic.resume' {
                 $script:Shared.Halted = $false
                 $script:Shared.LastError = $null
+                $script:Shared.Blocked.Clear()
                 if ($script:Visible) { Start-WorkerRunspace }
                 Reset-AutoTimer
                 Send-Page '{"event":"traffic","data":{"stopped":false}}'
